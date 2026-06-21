@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💰 Бюджет — Десктоп</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; background: #eef2f7; color: #222; }
+
+h1 { padding: 10px 16px; background: #2f5496; color: white; font-size: 15px; }
+
+.controls { background: white; padding: 10px 16px 12px; border-bottom: 2px solid #c8d4e8; display: flex; flex-wrap: wrap; gap: 10px; }
+.ctrl-section { display: flex; flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px; background: #f4f7fb; border-radius: 6px; border: 1px solid #d0daea; }
+.ctrl-section h3 { width: 100%; font-size: 10px; color: #5a6e8c; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; }
+.cg { display: flex; flex-direction: column; gap: 2px; }
+.cg label { font-size: 10px; color: #555; }
+.cg input { width: 148px; padding: 3px 7px; border: 1px solid #b0bfcf; border-radius: 3px; font-size: 11px; background: white; }
+.cg input:focus { outline: none; border-color: #4472c4; }
+.bonus-section { background: #fff9e6; border: 1px solid #f0d080; }
+.bonus-section h3 { color: #7a5c00; }
+.bonus-hint { width: 100%; font-size: 10px; color: #a07800; font-style: italic; }
+
+.custom-section { background: white; border-bottom: 1px solid #c8d4e8; padding: 8px 16px; }
+.custom-section-header { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 4px 0; user-select: none; }
+.custom-section-header span { font-size: 12px; font-weight: 700; color: #2f5496; }
+.add-btn { margin-left: auto; padding: 4px 12px; border: 1px solid #4472c4; border-radius: 4px; background: white; color: #4472c4; font-size: 11px; font-weight: 600; cursor: pointer; }
+.add-btn:hover { background: #4472c4; color: white; }
+.ce-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.ce-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #f4f7fb; border: 1px solid #d0daea; border-radius: 5px; }
+.ce-row input, .ce-row select { padding: 3px 7px; border: 1px solid #b0bfcf; border-radius: 3px; font-size: 11px; background: white; }
+.ce-row label { font-size: 10px; color: #666; white-space: nowrap; }
+.ce-remove { padding: 2px 8px; border: 1px solid #d9534f; border-radius: 3px; background: white; color: #d9534f; font-size: 12px; cursor: pointer; margin-left: auto; }
+.ce-remove:hover { background: #d9534f; color: white; }
+.ce-empty { font-size: 11px; color: #aaa; padding: 4px 0; }
+
+.savings-bar { background: #1f4e79; color: white; padding: 8px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.savings-bar label { font-size: 11px; opacity: 0.85; white-space: nowrap; }
+.savings-bar select { padding: 3px 6px; border: none; border-radius: 3px; font-size: 11px; background: rgba(255,255,255,0.15); color: white; }
+.savings-bar select option { background: #1f4e79; }
+.savings-title { font-size: 12px; font-weight: 700; opacity: 0.9; white-space: nowrap; }
+.savings-sep { width: 1px; height: 24px; background: rgba(255,255,255,0.3); }
+.savings-table-wrap { background: white; border-bottom: 2px solid #c8d4e8; overflow-x: auto; }
+.savings-placeholder { font-size: 12px; color: #999; padding: 8px 16px; }
+.ms-table { border-collapse: collapse; font-size: 12px; width: 100%; color: #222; }
+.ms-table th { background: #dce6f1; color: #1f4e79; padding: 5px 12px; text-align: right; border-bottom: 2px solid #b0c8e4; border-right: 1px solid #c8d4e8; white-space: nowrap; font-weight: 700; }
+.ms-table th:first-child { text-align: left; }
+.ms-table td { padding: 4px 12px; text-align: right; border-bottom: 1px solid #e8eef5; border-right: 1px solid #eef2f7; white-space: nowrap; color: #333; }
+.ms-table td:first-child { text-align: left; font-weight: 600; color: #2f5496; }
+.ms-table tr:hover td { background: #f0f5fc; }
+.ms-table tr.total-row td { background: #dce6f1; font-weight: 700; border-top: 2px solid #b0c8e4; color: #1f4e79; }
+.ms-table tr.total-row td:first-child { color: #1f4e79; }
+.ms-table .pos { color: #1a6b2a; font-weight: 700; }
+.ms-table .neg { color: #c0392b; font-weight: 700; }
+.ms-table .zero { color: #aaa; }
+
+.nav-bar { display: flex; align-items: center; gap: 8px; padding: 7px 16px; background: white; border-bottom: 1px solid #dde3ed; }
+.nav-btn { padding: 4px 10px; cursor: pointer; border: 1px solid #4472c4; border-radius: 4px; background: white; color: #4472c4; font-size: 11px; font-weight: 600; }
+.nav-btn:hover { background: #4472c4; color: white; }
+.range-label { font-size: 13px; font-weight: 700; color: #2f5496; min-width: 260px; text-align: center; }
+
+.table-wrap { overflow-x: auto; padding: 12px 16px 24px; }
+table { border-collapse: collapse; background: white; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+th, td { border: 1px solid #bdc8d8; padding: 3px 8px; text-align: right; white-space: nowrap; font-size: 11px; }
+tr.month-row th { background: #2f5496; color: white; text-align: center; font-size: 12px; padding: 5px 8px; }
+tr.date-row th { text-align: center; font-size: 11px; font-weight: 700; padding: 4px 8px; }
+tr.date-row th.d-ru { background: #4472c4; color: white; }
+tr.date-row th.d-uz { background: #538135; color: white; }
+tr.date-row th.d-cu { background: #7030a0; color: white; }
+.lbl, .sublbl { text-align: left !important; position: sticky; left: 0; z-index: 2; min-width: 210px; max-width: 210px; }
+.lbl    { background: #e8ecf5; font-weight: 700; border-right: 2px solid #9eb0cc; }
+.sublbl { background: #f4f7fb; padding-left: 18px !important; border-right: 2px solid #c8d4e8; }
+tr.sec-income  .lbl { background: #c6efce; color: #375623; font-size: 12px; }
+tr.sec-income  td   { background: #e8f5eb; }
+tr.income      .sublbl { background: #f0fbf2; }
+tr.income      td   { background: #f7fef8; }
+tr.bonus-row   .sublbl { background: #fff8e1; }
+tr.bonus-row   td   { background: #fffde7; }
+tr.sec-expense .lbl { background: #ffc7ce; color: #9c0006; font-size: 12px; }
+tr.sec-expense td   { background: #ffe8ea; }
+tr.expense     .sublbl { background: #fff2f2; }
+tr.expense     td   { background: #fffbfb; }
+tr.total-exp   td   { background: #fce4d6; font-weight: 700; }
+tr.total-exp   .lbl { background: #f4b8c1; color: #7f2c1a; }
+tr.sec-balance .lbl { background: #bdd7ee; color: #1f4e79; font-size: 12px; }
+tr.sec-balance td   { background: #dce6f1; }
+tr.balance     .sublbl { background: #e8f0f9; }
+tr.balance     td   { background: #f2f7fc; }
+tr.total-rub   .sublbl { background: #d5ebd5; font-weight: 700; color: #1f5c1f; }
+tr.total-rub   td   { background: #e8f5e8; font-weight: 700; }
+tr.note-row td, tr.note-row .sublbl { background: #fafafa; font-size: 10px; color: #999; text-align: center; border-top: none; padding: 1px 8px; }
+tr.bonus-note td, tr.bonus-note .sublbl { background: #fffde7; font-size: 10px; color: #a07800; text-align: center; border-top: none; padding: 1px 8px; }
+.zero { color: #bbb; }
+.neg  { color: #c00000; font-weight: 700; }
+.pos  { color: #375623; }
+</style>
+</head>
+<body>
+
+<h1>💰 Бюджетный планировщик</h1>
+
+<div class="controls">
+  <div class="ctrl-section">
+    <h3>Курсы валют</h3>
+    <div class="cg"><label>RUB → SUM</label><input type="number" id="rubToSum" value="166" step="1" onchange="render()"></div>
+    <div class="cg"><label>USD → SUM</label><input type="number" id="usdToSum" value="12000" step="100" onchange="render()"></div>
+  </div>
+  <div class="ctrl-section">
+    <h3>Зарплата — Россия</h3>
+    <div class="cg"><label>Брутто (RUB/мес)</label><input type="number" id="ruSalary" value="260000" step="1000" onchange="render()"></div>
+    <div class="cg"><label>Налог (%)</label><input type="number" id="ruTax" value="13" step="0.5" onchange="render()"></div>
+  </div>
+  <div class="ctrl-section">
+    <h3>Зарплата — Узбекистан</h3>
+    <div class="cg"><label>Брутто (SUM/мес)</label><input type="number" id="uzSalary" value="160287250" step="100000" onchange="render()"></div>
+    <div class="cg"><label>Налог (%)</label><input type="number" id="uzTax" value="12" step="0.5" onchange="render()"></div>
+    <div class="cg"><label>Компенсация кв. (SUM, 10-е)</label><input type="number" id="apartComp" value="8950000" step="50000" onchange="render()"></div>
+  </div>
+  <div class="ctrl-section">
+    <h3>Стандартные расходы</h3>
+    <div class="cg"><label>Постоянные (SUM/тр., 10+25)</label><input type="number" id="regularExp" value="25000000" step="500000" onchange="render()"></div>
+    <div class="cg"><label>Дети (RUB/тр., 10+25)</label><input type="number" id="childrenRub" value="110000" step="5000" onchange="render()"></div>
+    <div class="cg"><label>Аренда (USD/мес, 10-е)</label><input type="number" id="rentUsd" value="1400" step="50" onchange="render()"></div>
+    <div class="cg"><label>Вера (RUB/мес, 5-е)</label><input type="number" id="vera" value="55000" step="5000" onchange="render()"></div>
+    <div class="cg"><label>Кредит (RUB/мес, 5-е)</label><input type="number" id="credit" value="63000" step="1000" onchange="render()"></div>
+  </div>
+  <div class="ctrl-section bonus-section">
+    <h3>⭐ Квартальный бонус (UZ, выплата 10-го)</h3>
+    <span class="bonus-hint">По умолчанию применяется ко всем кварталам. Переопределите отдельные кварталы ниже.</span>
+    <div class="cg"><label>Сумма по умолчанию (брутто, SUM)</label><input type="number" id="bonusDefault" value="145720345" step="100000" onchange="render()"></div>
+    <div class="cg"><label>Налог на бонус (%)</label><input type="number" id="bonusTax" value="12" step="0.5" onchange="render()"></div>
+    <div class="cg"><label>Q1 → 10 апреля (брутто, SUM)</label><input type="number" id="bonusQ1" value="" placeholder="= по умолч." step="100000" onchange="render()"></div>
+    <div class="cg"><label>Q2 → 10 июля (брутто, SUM)</label><input type="number" id="bonusQ2" value="" placeholder="= по умолч." step="100000" onchange="render()"></div>
+    <div class="cg"><label>Q3 → 10 октября (брутто, SUM)</label><input type="number" id="bonusQ3" value="" placeholder="= по умолч." step="100000" onchange="render()"></div>
+    <div class="cg"><label>Q4 → 10 января (брутто, SUM)</label><input type="number" id="bonusQ4" value="" placeholder="= по умолч." step="100000" onchange="render()"></div>
+  </div>
+  <div class="ctrl-section">
+    <h3>Начальный баланс (1 янв. тек. года)</h3>
+    <div class="cg"><label>SUM</label><input type="number" id="initBalSum" value="0" step="1000000" onchange="render()"></div>
+    <div class="cg"><label>RUB</label><input type="number" id="initBalRub" value="0" step="10000" onchange="render()"></div>
+  </div>
+</div>
+
+<div class="custom-section">
+  <div class="custom-section-header" onclick="toggleCustom()">
+    <span>➕ Дополнительные постоянные расходы</span>
+    <span id="ceToggle" style="font-size:11px;color:#888">▼</span>
+    <button class="add-btn" onclick="event.stopPropagation();addCustomExp()">+ Добавить статью</button>
+  </div>
+  <div id="ceBody">
+    <div class="ce-list" id="ceList">
+      <span class="ce-empty">Нет дополнительных расходов.</span>
+    </div>
+  </div>
+</div>
+
+<div class="savings-bar">
+  <span class="savings-title">📊 Сводка за период</span>
+  <div class="savings-sep"></div>
+  <label>С</label>
+  <select id="sumFromM" onchange="updateSavings()"></select>
+  <select id="sumFromY" onchange="updateSavings()"></select>
+  <label>по</label>
+  <select id="sumToM" onchange="updateSavings()"></select>
+  <select id="sumToY" onchange="updateSavings()"></select>
+</div>
+<div class="savings-table-wrap">
+  <div id="savings-monthly" class="savings-placeholder">Выберите период</div>
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn" onclick="changeStart(-6)">◀◀ −6</button>
+  <button class="nav-btn" onclick="changeStart(-1)">◀ Пред.</button>
+  <span class="range-label" id="rangeLabel"></span>
+  <button class="nav-btn" onclick="changeStart(1)">След. ▶</button>
+  <button class="nav-btn" onclick="changeStart(6)">+6 ▶▶</button>
+</div>
+
+<div class="table-wrap">
+  <table id="budgetTable"></table>
+</div>
+
+<script>
+const MONTHS_RU    = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONTHS_GEN   = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_SHORT = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const now = new Date();
+
+let startYear  = now.getFullYear();
+let startMonth = 1;
+let ceCounter  = 0;
+let customExps = [];
+let ceOpen     = true;
+
+/* ── PARAMS ── */
+function v(id) { return parseFloat(document.getElementById(id)?.value) || 0; }
+function vRaw(id) { return document.getElementById(id)?.value?.trim(); }
+
+function getP() {
+  return {
+    rubToSum:    v('rubToSum')    || 166,
+    usdToSum:    v('usdToSum')    || 12000,
+    ruGross:     v('ruSalary')    || 260000,
+    ruTax:      (v('ruTax')       || 13) / 100,
+    uzGross:     v('uzSalary')    || 160287250,
+    uzTax:      (v('uzTax')       || 12) / 100,
+    apartComp:   v('apartComp')   || 8950000,
+    rentUsd:     v('rentUsd')     || 1400,
+    regularExp:  v('regularExp')  || 25000000,
+    childRub:    v('childrenRub') || 110000,
+    vera:        v('vera')        || 55000,
+    credit:      v('credit')      || 63000,
+    bonusDefault:v('bonusDefault')|| 145720345,
+    bonusTax:   (v('bonusTax')    || 12) / 100,
+    bonusQ1:     parseFloat(vRaw('bonusQ1')) || 0,
+    bonusQ2:     parseFloat(vRaw('bonusQ2')) || 0,
+    bonusQ3:     parseFloat(vRaw('bonusQ3')) || 0,
+    bonusQ4:     parseFloat(vRaw('bonusQ4')) || 0,
+    initBalSum:  v('initBalSum'),
+    initBalRub:  v('initBalRub'),
+  };
+}
+
+/* ── CALENDAR ── */
+function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+function prevMonth(y, m)   { return m === 1 ? {y: y-1, m: 12} : {y, m: m-1}; }
+function workingDays(y, m, d1, d2) {
+  let c = 0;
+  const last = Math.min(d2, daysInMonth(y, m));
+  for (let d = d1; d <= last; d++) {
+    const dw = new Date(y, m-1, d).getDay();
+    if (dw >= 1 && dw <= 5) c++;
+  }
+  return c;
+}
+
+/* ── SALARY ── */
+const ruNet = p => p.ruGross * (1 - p.ruTax);
+const uzNet = p => p.uzGross * (1 - p.uzTax);
+function ruAdvance(y, m, p)  { const t=workingDays(y,m,1,31), h=workingDays(y,m,1,15); return t ? Math.round(ruNet(p)*h/t) : 0; }
+function uzAdvance(y, m, p)  { const t=workingDays(y,m,1,31), h=workingDays(y,m,1,15); return t ? Math.round(uzNet(p)*h/t) : 0; }
+function ruRemainder(y, m, p){ return Math.round(ruNet(p) - ruAdvance(y,m,p)); }
+function uzRemainder(y, m, p){ return Math.round(uzNet(p) - uzAdvance(y,m,p) + p.apartComp); }
+
+/* ── QUARTERLY BONUS ── */
+// Quarter that is PAID in month m:
+// m=1 (Jan) → Q4 of previous year
+// m=4 (Apr) → Q1 of current year
+// m=7 (Jul) → Q2, m=10 (Oct) → Q3
+const BONUS_MONTH_MAP = { 1: {q:'Q4',label:'Q4'}, 4: {q:'Q1',label:'Q1'}, 7: {q:'Q2',label:'Q2'}, 10: {q:'Q3',label:'Q3'} };
+
+function getBonus(y, m, p) {
+  const info = BONUS_MONTH_MAP[m];
+  if (!info) return { net: 0, label: '' };
+  const qKey = 'bonus' + info.q;
+  const gross = p[qKey] > 0 ? p[qKey] : p.bonusDefault;
+  const bonusY = (m === 1) ? y - 1 : y; // Q4 belongs to previous year
+  const net = Math.round(gross * (1 - p.bonusTax));
+  return { net, gross, label: `Бонус ${info.label} ${bonusY}` };
+}
+
+/* ── ACTIVE DAYS ── */
+function getActiveDays() {
+  const s = new Set([5, 10, 20, 25]);
+  for (const ce of customExps) if (ce.day >= 1 && ce.day <= 31) s.add(ce.day);
+  return [...s].sort((a,b) => a-b);
+}
+function isCustomDay(day) { return ![5,10,20,25].includes(day); }
+
+/* ── COLUMN DATA ── */
+function getColData(y, m, day, p) {
+  const pm = prevMonth(y, m);
+  const childSUM = Math.round(p.childRub * p.rubToSum);
+  const rentSUM  = Math.round(p.rentUsd * p.usdToSum);
+
+  let ruIncome=0, uzIncome=0, bonusIncome=0, bonusLabel='';
+  let noteRu='', noteUz='';
+  let creditRub=0, veraRub=0, regularSum=0, childSum=0, rentSum=0;
+
+  if (day === 5) {
+    ruIncome  = ruRemainder(pm.y, pm.m, p);
+    creditRub = p.credit; veraRub = p.vera;
+    noteRu    = 'Остаток за ' + MONTHS_GEN[pm.m-1];
+  } else if (day === 10) {
+    uzIncome   = uzRemainder(pm.y, pm.m, p);
+    regularSum = p.regularExp; childSum = childSUM; rentSum = rentSUM;
+    noteUz     = 'Остаток за ' + MONTHS_GEN[pm.m-1] + ' + кв.';
+    const b = getBonus(y, m, p);
+    bonusIncome = b.net; bonusLabel = b.label;
+  } else if (day === 20) {
+    ruIncome = ruAdvance(y, m, p);
+    noteRu   = 'Аванс за ' + MONTHS_GEN[m-1];
+  } else if (day === 25) {
+    uzIncome = uzAdvance(y, m, p);
+    regularSum = p.regularExp; childSum = childSUM;
+    noteUz   = 'Аванс за ' + MONTHS_GEN[m-1];
+  }
+
+  let ceSum=0, ceRub=0;
+  const ceForDay = customExps.filter(ce => Math.round(ce.day) === day && ce.amount > 0);
+  for (const ce of ceForDay) {
+    if (ce.currency === 'SUM') ceSum += ce.amount;
+    else if (ce.currency === 'RUB') ceRub += ce.amount;
+    else if (ce.currency === 'USD') ceSum += Math.round(ce.amount * p.usdToSum);
+  }
+
+  const expSum = regularSum + childSum + rentSum + ceSum;
+  const expRub = creditRub + veraRub + ceRub;
+  return {
+    y, m, day, label: `${day}-${MONTHS_SHORT[m-1]}`,
+    ruIncome, uzIncome, bonusIncome, bonusLabel, noteRu, noteUz,
+    creditRub, veraRub, regularSum, childSum, rentSum, ceSum, ceRub, ceForDay,
+    expSum, expRub,
+    netSum: uzIncome + bonusIncome - expSum,
+    netRub: ruIncome - expRub,
+  };
+}
+
+/* ── MONTHLY STATS ── */
+function calcMonthlyStats(fromY, fromM, toY, toM) {
+  const p = getP(), days = getActiveDays();
+  const months = [];
+  let y = fromY, m = fromM;
+  while (y < toY || (y === toY && m <= toM)) {
+    let uzInc=0, ruInc=0, expSum=0, expRub=0;
+    for (const day of days) { const c=getColData(y,m,day,p); uzInc+=c.uzIncome+c.bonusIncome; ruInc+=c.ruIncome; expSum+=c.expSum; expRub+=c.expRub; }
+    months.push({ y, m, uzInc, ruInc, expSum, expRub, netSum: uzInc-expSum, netRub: ruInc-expRub });
+    m++; if (m>12){m=1;y++;}
+  }
+  return months;
+}
+function sign(n) { return n >= 0 ? '+' : '−'; }
+
+/* ── FORMAT ── */
+function fmtN(n) { return Math.round(Math.abs(n)).toLocaleString('ru-RU'); }
+function fmt(n)  { return n ? fmtN(n) : '<span class="zero">—</span>'; }
+function fmtB(n) {
+  const s = fmtN(n);
+  if (n < 0)  return `<span class="neg">− ${s}</span>`;
+  if (n === 0) return '<span class="zero">0</span>';
+  return `<span class="pos">${s}</span>`;
+}
+
+/* ── SAVINGS ── */
+function initSavingsSelectors() {
+  const yr = now.getFullYear();
+  ['sumFromM','sumToM'].forEach(id => { document.getElementById(id).innerHTML = MONTHS_RU.map((n,i)=>`<option value="${i+1}">${n}</option>`).join(''); });
+  ['sumFromY','sumToY'].forEach(id => { document.getElementById(id).innerHTML = [yr-1,yr,yr+1,yr+2].map(y=>`<option value="${y}">${y}</option>`).join(''); document.getElementById(id).value=yr; });
+  document.getElementById('sumFromM').value=1; document.getElementById('sumToM').value=12;
+}
+function updateSavings() {
+  const fromM=+document.getElementById('sumFromM').value, fromY=+document.getElementById('sumFromY').value;
+  const toM=+document.getElementById('sumToM').value,   toY=+document.getElementById('sumToY').value;
+  if (!fromM||!fromY||!toM||!toY||fromY>toY||(fromY===toY&&fromM>toM)) return;
+
+  const months = calcMonthlyStats(fromY, fromM, toY, toM);
+  const totUzI = months.reduce((s,m)=>s+m.uzInc,0);
+  const totRuI = months.reduce((s,m)=>s+m.ruInc,0);
+  const totES  = months.reduce((s,m)=>s+m.expSum,0);
+  const totER  = months.reduce((s,m)=>s+m.expRub,0);
+  const dS=totUzI-totES, dR=totRuI-totER;
+
+  const cell=(v,net=false)=>{
+    if (!v) return `<td class="zero">—</td>`;
+    const cls=net?(v>=0?'pos':'neg'):'';
+    return `<td class="${cls}">${net?sign(v)+' ':''}${fmtN(v)}</td>`;
+  };
+
+  const p2=getP();
+  const cellR=(v)=>{ const cls=v>=0?'pos':'neg'; return `<td class="${cls}" style="font-weight:700">${sign(v)} ${fmtN(v)}</td>`; };
+
+  let h=`<table class="ms-table">
+    <thead><tr>
+      <th>Месяц</th>
+      <th>Доход SUM</th><th>Расход SUM</th><th>Δ SUM</th>
+      <th>Доход RUB</th><th>Расход RUB</th><th>Δ RUB</th>
+      <th style="background:rgba(255,255,255,0.28)">Итого в RUB</th>
+    </tr></thead><tbody>`;
+
+  for (const mo of months) {
+    const ir=Math.round(mo.netSum/p2.rubToSum+mo.netRub);
+    h+=`<tr>
+      <td>${MONTHS_SHORT[mo.m-1]}. ${mo.y}</td>
+      ${cell(mo.uzInc)}${cell(mo.expSum)}${cell(mo.netSum,true)}
+      ${cell(mo.ruInc)}${cell(mo.expRub)}${cell(mo.netRub,true)}
+      ${cellR(ir)}
+    </tr>`;
+  }
+
+  const irTot=Math.round(dS/p2.rubToSum+dR);
+  h+=`<tr class="total-row">
+    <td>ИТОГО</td>
+    ${cell(totUzI)}${cell(totES)}${cell(dS,true)}
+    ${cell(totRuI)}${cell(totER)}${cell(dR,true)}
+    ${cellR(irTot)}
+  </tr></tbody></table>`;
+
+  document.getElementById('savings-monthly').innerHTML = h;
+}
+
+/* ── CUSTOM EXPENSES ── */
+function toggleCustom() {
+  ceOpen = !ceOpen;
+  document.getElementById('ceBody').style.display = ceOpen ? '' : 'none';
+  document.getElementById('ceToggle').textContent  = ceOpen ? '▼' : '▶';
+}
+function addCustomExp() { ceCounter++; customExps.push({id:ceCounter,name:'Новый расход',amount:0,currency:'SUM',day:5}); renderCEList(); render(); }
+function removeCustomExp(id) { customExps=customExps.filter(e=>e.id!==id); renderCEList(); render(); }
+function updateCE(id,field,value) { const e=customExps.find(x=>x.id===id); if(!e) return; e[field]=(field==='amount'||field==='day')?(parseFloat(value)||0):value; render(); }
+function renderCEList() {
+  const list=document.getElementById('ceList');
+  if (!list) return;
+  if (customExps.length===0) { list.innerHTML='<span class="ce-empty">Нет дополнительных расходов.</span>'; return; }
+  list.innerHTML=customExps.map(e=>`
+    <div class="ce-row">
+      <input type="text" value="${e.name}" onchange="updateCE(${e.id},'name',this.value)" style="width:160px">
+      <input type="number" value="${e.amount||''}" placeholder="Сумма" onchange="updateCE(${e.id},'amount',this.value)" style="width:130px">
+      <select onchange="updateCE(${e.id},'currency',this.value)" style="width:75px">
+        <option value="SUM" ${e.currency==='SUM'?'selected':''}>SUM</option>
+        <option value="RUB" ${e.currency==='RUB'?'selected':''}>RUB</option>
+        <option value="USD" ${e.currency==='USD'?'selected':''}>USD</option>
+      </select>
+      <label>Число:</label>
+      <input type="number" min="1" max="31" value="${e.day}" onchange="updateCE(${e.id},'day',this.value)" style="width:65px">
+      <button class="ce-remove" onclick="removeCustomExp(${e.id})">✕</button>
+    </div>`).join('');
+}
+
+/* ── RENDER ── */
+function render() {
+  const p = getP();
+  const activeDays = getActiveDays();
+  const cols = [];
+  for (let i=0; i<6; i++) {
+    let m=startMonth+i, y=startYear;
+    while (m>12) { m-=12; y++; }
+    for (const day of activeDays) cols.push(getColData(y,m,day,p));
+  }
+
+  const months=[];
+  let prevKey=null;
+  cols.forEach(c => { const k=`${c.y}-${c.m}`; if(k!==prevKey){months.push({label:`${MONTHS_RU[c.m-1]} ${c.y}`,span:1});prevKey=k;}else months[months.length-1].span++; });
+
+  let h='<thead><tr class="month-row"><th class="lbl" rowspan="2" style="text-align:left;font-size:12px">Категория</th>';
+  for (const mo of months) h+=`<th colspan="${mo.span}">${mo.label}</th>`;
+  h+='</tr><tr class="date-row">';
+  for (const c of cols) { const cls=isCustomDay(c.day)?'d-cu':([10,25].includes(c.day)?'d-uz':'d-ru'); h+=`<th class="${cls}">${c.day}</th>`; }
+  h+='</tr></thead><tbody>';
+
+  const empty=cols.map(()=>'<td></td>').join('');
+  const LBL=t=>`<td class="lbl">${t}</td>`;
+  const SUB=t=>`<td class="sublbl">${t}</td>`;
+  const eRow=(cls,lbl,vals)=>`<tr class="${cls}">${SUB(lbl)}${vals.map(v=>`<td>${fmt(v)}</td>`).join('')}</tr>`;
+
+  // INCOME
+  h+=`<tr class="sec-income">${LBL('ДОХОД')}${empty}</tr>`;
+  h+=`<tr class="income">${SUB('Россия (RUB)')}${cols.map(c=>`<td>${fmt(c.ruIncome)}</td>`).join('')}</tr>`;
+  h+=`<tr class="note-row">${SUB('')}${cols.map(c=>`<td>${c.noteRu}</td>`).join('')}</tr>`;
+  h+=`<tr class="income">${SUB('Узбекистан (SUM)')}${cols.map(c=>`<td>${fmt(c.uzIncome)}</td>`).join('')}</tr>`;
+  h+=`<tr class="note-row">${SUB('')}${cols.map(c=>`<td>${c.noteUz}</td>`).join('')}</tr>`;
+  // Bonus row
+  h+=`<tr class="bonus-row">${SUB('⭐ Квартальный бонус (SUM)')}${cols.map(c=>`<td>${fmt(c.bonusIncome)}</td>`).join('')}</tr>`;
+  h+=`<tr class="bonus-note">${SUB('')}${cols.map(c=>`<td>${c.bonusLabel||''}</td>`).join('')}</tr>`;
+
+  // EXPENSES
+  h+=`<tr class="sec-expense">${LBL('РАСХОДЫ')}${empty}</tr>`;
+  h+=eRow('expense','Постоянные расходы (SUM)',cols.map(c=>c.regularSum));
+  h+=eRow('expense','Дети (SUM)',cols.map(c=>c.childSum));
+  h+=eRow('expense','Квартира Ташкент (SUM)',cols.map(c=>c.rentSum));
+  h+=eRow('expense','Кредит (RUB)',cols.map(c=>c.creditRub));
+  h+=eRow('expense','Вера (RUB)',cols.map(c=>c.veraRub));
+  for (const ce of customExps) {
+    h+=eRow('expense',`${ce.name} (${ce.currency}, ${ce.day}-е)`,cols.map(c=>{
+      if (Math.round(ce.day)!==c.day||!ce.amount) return 0;
+      return ce.currency==='USD'?Math.round(ce.amount*p.usdToSum):ce.amount;
+    }));
+  }
+  h+=`<tr class="total-exp">${LBL('Итого (SUM)')}${cols.map(c=>`<td>${fmt(c.expSum)}</td>`).join('')}</tr>`;
+  h+=`<tr class="total-exp">${LBL('Итого (RUB)')}${cols.map(c=>`<td>${fmt(c.expRub)}</td>`).join('')}</tr>`;
+
+  // BALANCE (per-column monthly net, not cumulative)
+  h+=`<tr class="sec-balance">${LBL('ИТОГ ЗА ВЫПЛАТУ')}${empty}</tr>`;
+  h+=`<tr class="balance">${SUB('Δ SUM')}${cols.map(c=>`<td>${fmtB(c.netSum)}</td>`).join('')}</tr>`;
+  h+=`<tr class="balance">${SUB('Δ RUB')}${cols.map(c=>`<td>${fmtB(c.netRub)}</td>`).join('')}</tr>`;
+  h+=`<tr class="total-rub">${SUB('Итого в RUB')}${cols.map(c=>{
+    const v=Math.round(c.netSum/p.rubToSum+c.netRub);
+    return `<td>${fmtB(v)}</td>`;
+  }).join('')}</tr>`;
+  h+='</tbody>';
+
+  document.getElementById('budgetTable').innerHTML=h;
+  const fc=cols[0], lc=cols[cols.length-1];
+  document.getElementById('rangeLabel').textContent=`${MONTHS_RU[fc.m-1]} ${fc.y} — ${MONTHS_RU[lc.m-1]} ${lc.y}`;
+  updateSavings();
+}
+
+function changeStart(d) { startMonth+=d; while(startMonth>12){startMonth-=12;startYear++;} while(startMonth<1){startMonth+=12;startYear--;} render(); }
+
+initSavingsSelectors();
+renderCEList();
+render();
+</script>
+</body>
+</html>

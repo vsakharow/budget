@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Бюджет">
+<meta name="theme-color" content="#071f18">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImJnIiBjeD0iNTAlIiBjeT0iNDAlIiByPSI2MCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMGQzYTJlIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA3MWYxOCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9Imdsb3ciIHg9Ii0zMCUiIHk9Ii0zMCUiIHdpZHRoPSIxNjAlIiBoZWlnaHQ9IjE2MCUiPgogICAgICA8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMiIgcmVzdWx0PSJibHVyIi8+CiAgICAgIDxmZU1lcmdlPjxmZU1lcmdlTm9kZSBpbj0iYmx1ciIvPjxmZU1lcmdlTm9kZSBpbj0iU291cmNlR3JhcGhpYyIvPjwvZmVNZXJnZT4KICAgIDwvZmlsdGVyPgogICAgPGZpbHRlciBpZD0iZ2xvdy1kb3QiIHg9Ii02MCUiIHk9Ii02MCUiIHdpZHRoPSIyMjAlIiBoZWlnaHQ9IjIyMCUiPgogICAgICA8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI4IiByZXN1bHQ9ImJsdXIiLz4KICAgICAgPGZlTWVyZ2U+PGZlTWVyZ2VOb2RlIGluPSJibHVyIi8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPgogICAgPC9maWx0ZXI+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE1IiByeT0iMTE1IiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjE5NiIgcj0iMTAwIiBmaWxsPSJub25lIiBzdHJva2U9IiM3ZmZmYzQiIHN0cm9rZS13aWR0aD0iMjgiIGZpbHRlcj0idXJsKCNnbG93KSIgb3BhY2l0eT0iMC45Ii8+CiAgPHJlY3QgeD0iMTEyIiB5PSIzMjYiIHdpZHRoPSIyODgiIGhlaWdodD0iMjgiIHJ4PSIxNCIgZmlsbD0iIzdmZmZjNCIgZmlsdGVyPSJ1cmwoI2dsb3cpIiBvcGFjaXR5PSIwLjkiLz4KICA8Y2lyY2xlIGN4PSIyNTYiIGN5PSI0MDgiIHI9IjI2IiBmaWxsPSIjN2ZmZmM0IiBmaWx0ZXI9InVybCgjZ2xvdy1kb3QpIiBvcGFjaXR5PSIxIi8+Cjwvc3ZnPg==">
+<title>💰 Бюджет</title>
+<style>
+:root {
+  --blue:   #2f5496;
+  --blue2:  #4472c4;
+  --green:  #538135;
+  --purple: #7030a0;
+  --gold:   #a07800;
+  --goldbg: #fffde7;
+  --red:    #c00;
+  --muted:  #888;
+  --bg:     #eef2f7;
+  --border: #dde3ed;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Segoe UI', system-ui, Arial, sans-serif; font-size: 13px; background: var(--bg); color: #222; overscroll-behavior: none; }
+
+/* ── LAYOUT ── */
+#app { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+
+.mob-header { background: var(--blue); color: white; display: flex; align-items: center; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); flex-shrink: 0; }
+.mob-title { font-size: 17px; font-weight: 700; flex: 1; }
+
+.mob-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg); }
+
+.mob-tabbar { display: flex; background: white; border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); flex-shrink: 0; }
+.mob-tab { flex: 1; border: none; background: none; padding: 8px 4px 6px; font-size: 10px; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.mob-tab .ti { font-size: 22px; line-height: 1; }
+.mob-tab.active { color: var(--blue); font-weight: 700; }
+
+/* ── MONTH TAB ── */
+.mob-month-nav { display: flex; align-items: center; justify-content: space-between; background: white; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.mob-nav-btn { width: 42px; height: 42px; border: 1.5px solid var(--blue2); border-radius: 21px; background: white; color: var(--blue2); font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.mob-nav-btn:active { background: var(--blue2); color: white; }
+.mob-month-lbl { font-size: 18px; font-weight: 700; color: var(--blue); }
+
+.mob-bal-bar { display: flex; gap: 8px; padding: 12px 16px 4px; }
+.mob-bal-card { flex: 1; background: white; border-radius: 12px; padding: 12px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.mob-bal-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.mob-bal-val   { font-size: 15px; font-weight: 700; margin-top: 4px; line-height: 1.2; }
+.mob-bal-val.pos { color: #375623; }
+.mob-bal-val.neg { color: var(--red); }
+.mob-bal-sub   { font-size: 9px; color: var(--muted); margin-top: 3px; }
+
+.mob-cards { padding: 8px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
+.mob-card { background: white; border-radius: 12px; box-shadow: 0 1px 5px rgba(0,0,0,.08); overflow: hidden; }
+.mob-card-hd { display: flex; align-items: center; padding: 10px 14px; font-weight: 700; font-size: 13px; gap: 6px; }
+.mob-card-hd.ru   { background: #eaf0fb; color: var(--blue);   border-left: 4px solid var(--blue2); }
+.mob-card-hd.uz   { background: #eaf4e5; color: var(--green);  border-left: 4px solid var(--green); }
+.mob-card-hd.cu   { background: #f3eafa; color: var(--purple); border-left: 4px solid var(--purple); }
+.mob-card-day  { font-size: 22px; font-weight: 800; }
+.mob-card-type { font-size: 11px; opacity: 0.7; margin-left: auto; }
+
+.mob-card-rows { padding: 8px 14px 8px; display: flex; flex-direction: column; gap: 2px; }
+.mob-row { display: flex; align-items: baseline; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #f5f5f5; gap: 8px; }
+.mob-row:last-child { border-bottom: none; }
+.mob-row-lbl { font-size: 11px; color: var(--muted); flex: 1; }
+.mob-row-amt  { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.mob-row-amt.inc   { color: #375623; }
+.mob-row-amt.bonus { color: var(--gold); }
+.mob-row-amt.exp   { color: var(--red); }
+
+.mob-card-net { display: flex; justify-content: space-between; align-items: center; padding: 7px 14px; background: #f9f9f9; font-size: 12px; border-top: 1px solid #f0f0f0; }
+.mob-card-net-lbl { color: var(--muted); }
+.mob-card-net-val { font-size: 14px; font-weight: 700; }
+.mob-card-net-val.pos { color: #375623; }
+.mob-card-net-val.neg { color: var(--red); }
+
+.mob-month-sum { margin: 8px 16px 16px; background: var(--blue); color: white; border-radius: 12px; padding: 14px 16px; }
+.mob-sum-title { font-size: 10px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+.mob-sum-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.mob-sum-lbl   { font-size: 10px; opacity: 0.65; }
+.mob-sum-val   { font-size: 14px; font-weight: 700; margin-top: 2px; }
+.mob-sum-val.pos { color: #7fff9a; }
+.mob-sum-val.neg { color: #ff9a9a; }
+.mob-sum-div   { grid-column: 1/-1; border-top: 1px solid rgba(255,255,255,0.2); margin: 2px 0; }
+.mob-sum-total-rub { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.25); display: flex; justify-content: space-between; align-items: center; }
+.mob-sum-total-lbl { font-size: 11px; opacity: 0.75; }
+.mob-sum-total-val { font-size: 22px; font-weight: 800; }
+.mob-sum-total-rub.pos .mob-sum-total-val { color: #7fff9a; }
+.mob-sum-total-rub.neg .mob-sum-total-val { color: #ff9a9a; }
+
+/* ── SAVINGS TAB ── */
+.mob-savings { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.mob-sc-section { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; }
+.mob-sc-title { font-size: 11px; font-weight: 700; color: var(--blue); padding: 12px 14px 10px; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.4px; }
+.mob-sc-body  { padding: 12px 14px; }
+.mob-period-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.mob-period-row label { font-size: 12px; color: var(--muted); min-width: 28px; }
+.mob-period-row select { flex: 1; padding: 9px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; background: white; }
+.mob-period-row select:focus { outline: none; border-color: var(--blue2); }
+.mob-month-stat { background: white; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; margin: 0 16px 10px; }
+.mob-ms-title { font-size: 13px; font-weight: 700; color: var(--blue); padding: 10px 14px 8px; border-bottom: 1px solid var(--border); }
+.mob-ms-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.mob-ms-cell  { padding: 8px 12px; border-bottom: 1px solid #f5f5f5; }
+.mob-ms-cell:nth-child(odd) { border-right: 1px solid #f5f5f5; }
+.mob-ms-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+.mob-ms-val   { font-size: 14px; font-weight: 600; margin-top: 3px; }
+.mob-ms-net   { grid-column: 1/-1; padding: 10px 12px; background: #f8f9fb; }
+.mob-ms-net-row { display: flex; justify-content: space-between; align-items: center; }
+.mob-ms-net-row + .mob-ms-net-row { margin-top: 4px; }
+.mob-ms-net-lbl { font-size: 11px; color: var(--muted); }
+.mob-ms-net-val { font-size: 15px; font-weight: 700; }
+.mob-ms-net-val.pos { color: #375623; }
+.mob-ms-net-val.neg { color: var(--red); }
+.mob-sav-total { margin: 0 16px 16px; background: var(--blue); color: white; border-radius: 10px; padding: 12px 14px; }
+.mob-sav-total-title { font-size: 10px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; }
+.mob-sav-total-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mob-sav-tval { font-size: 14px; font-weight: 700; }
+.mob-sav-tval.pos { color: #7fff9a; }
+.mob-sav-tval.neg { color: #ff9a9a; }
+.mob-sav-tlbl { font-size: 9px; opacity: 0.65; }
+
+/* ── SETTINGS TAB ── */
+.mob-settings { padding: 16px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 32px; }
+.mob-set-card { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; }
+.mob-set-title { font-size: 11px; font-weight: 700; color: var(--blue); padding: 12px 14px 8px; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.4px; }
+.mob-set-body  { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.mob-set-card.bonus-card .mob-set-title { color: var(--gold); }
+.mob-set-card.bonus-card { border: 1px solid #f0d080; }
+.mob-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mob-field { display: flex; flex-direction: column; gap: 4px; }
+.mob-field label { font-size: 11px; color: var(--muted); }
+.mob-field input, .mob-field select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 15px; background: #fafafa; }
+.mob-field input:focus, .mob-field select:focus { outline: none; border-color: var(--blue2); background: white; }
+.mob-ce-item { background: #f8f9fb; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.mob-ce-name-row { display: flex; gap: 8px; align-items: center; }
+.mob-ce-name-row input { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: white; }
+.mob-ce-del { padding: 8px 12px; border: 1px solid #d9534f; border-radius: 6px; background: white; color: #d9534f; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.mob-ce-row2 { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
+.mob-ce-row2 input, .mob-ce-row2 select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; background: white; }
+.mob-add-ce { width: 100%; padding: 13px; border: 2px dashed var(--blue2); border-radius: 8px; background: none; color: var(--blue2); font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 2px; }
+.mob-hint { font-size: 10px; color: var(--gold); font-style: italic; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="mob-header">
+    <span class="mob-title">💰 Бюджет</span>
+  </div>
+  <div class="mob-body" id="mob-body"></div>
+  <nav class="mob-tabbar">
+    <button id="tab-month"    class="mob-tab active" onclick="setTab('month')"><span class="ti">📅</span>Месяц</button>
+    <button id="tab-savings"  class="mob-tab"        onclick="setTab('savings')"><span class="ti">📊</span>Накопления</button>
+    <button id="tab-settings" class="mob-tab"        onclick="setTab('settings')"><span class="ti">⚙️</span>Настройки</button>
+  </nav>
+</div>
+
+<!-- Hidden param inputs (state store) -->
+<div style="display:none">
+  <input id="rubToSum"    type="number" value="166">
+  <input id="usdToSum"    type="number" value="12000">
+  <input id="ruSalary"    type="number" value="260000">
+  <input id="ruTax"       type="number" value="13">
+  <input id="uzSalary"    type="number" value="160287250">
+  <input id="uzTax"       type="number" value="12">
+  <input id="apartComp"   type="number" value="8950000">
+  <input id="rentUsd"     type="number" value="1400">
+  <input id="regularExp"  type="number" value="25000000">
+  <input id="childrenRub" type="number" value="110000">
+  <input id="vera"        type="number" value="55000">
+  <input id="credit"      type="number" value="63000">
+  <input id="bonusDefault"type="number" value="145720345">
+  <input id="bonusTax"    type="number" value="12">
+  <input id="bonusQ1"     type="number" value="">
+  <input id="bonusQ2"     type="number" value="">
+  <input id="bonusQ3"     type="number" value="">
+  <input id="bonusQ4"     type="number" value="">
+  <input id="initBalSum"  type="number" value="0">
+  <input id="initBalRub"  type="number" value="0">
+</div>
+
+<script>
+const MONTHS_RU    = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONTHS_GEN   = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_SHORT = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const now = new Date();
+
+let mobYear    = now.getFullYear();
+let mobMonth   = now.getMonth() + 1;
+let mobTab     = 'month';
+let ceCounter  = 0;
+let customExps = [];
+
+/* ── PARAMS ── */
+function v(id)    { return parseFloat(document.getElementById(id)?.value) || 0; }
+function vRaw(id) { return document.getElementById(id)?.value?.trim(); }
+function setV(id, val) { const el = document.getElementById(id); if (el) el.value = val; }
+
+function getP() {
+  return {
+    rubToSum:    v('rubToSum')    || 166,
+    usdToSum:    v('usdToSum')    || 12000,
+    ruGross:     v('ruSalary')    || 260000,
+    ruTax:      (v('ruTax')       || 13) / 100,
+    uzGross:     v('uzSalary')    || 160287250,
+    uzTax:      (v('uzTax')       || 12) / 100,
+    apartComp:   v('apartComp')   || 8950000,
+    rentUsd:     v('rentUsd')     || 1400,
+    regularExp:  v('regularExp')  || 25000000,
+    childRub:    v('childrenRub') || 110000,
+    vera:        v('vera')        || 55000,
+    credit:      v('credit')      || 63000,
+    bonusDefault:v('bonusDefault')|| 145720345,
+    bonusTax:   (v('bonusTax')    || 12) / 100,
+    bonusQ1:     parseFloat(vRaw('bonusQ1')) || 0,
+    bonusQ2:     parseFloat(vRaw('bonusQ2')) || 0,
+    bonusQ3:     parseFloat(vRaw('bonusQ3')) || 0,
+    bonusQ4:     parseFloat(vRaw('bonusQ4')) || 0,
+    initBalSum:  v('initBalSum'),
+    initBalRub:  v('initBalRub'),
+  };
+}
+
+/* ── CALENDAR ── */
+function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+function prevMonth(y, m)   { return m === 1 ? {y: y-1, m: 12} : {y, m: m-1}; }
+function workingDays(y, m, d1, d2) {
+  let c = 0;
+  const last = Math.min(d2, daysInMonth(y, m));
+  for (let d = d1; d <= last; d++) { const dw = new Date(y, m-1, d).getDay(); if (dw >= 1 && dw <= 5) c++; }
+  return c;
+}
+
+/* ── SALARY ── */
+const ruNet = p => p.ruGross * (1 - p.ruTax);
+const uzNet = p => p.uzGross * (1 - p.uzTax);
+function ruAdvance(y, m, p)  { const t=workingDays(y,m,1,31),h=workingDays(y,m,1,15); return t?Math.round(ruNet(p)*h/t):0; }
+function uzAdvance(y, m, p)  { const t=workingDays(y,m,1,31),h=workingDays(y,m,1,15); return t?Math.round(uzNet(p)*h/t):0; }
+function ruRemainder(y, m, p){ return Math.round(ruNet(p)-ruAdvance(y,m,p)); }
+function uzRemainder(y, m, p){ return Math.round(uzNet(p)-uzAdvance(y,m,p)+p.apartComp); }
+
+/* ── QUARTERLY BONUS ── */
+const BONUS_MAP = { 1:{q:'Q4',label:'Q4',prevY:true}, 4:{q:'Q1',label:'Q1'}, 7:{q:'Q2',label:'Q2'}, 10:{q:'Q3',label:'Q3'} };
+function getBonus(y, m, p) {
+  const info = BONUS_MAP[m];
+  if (!info) return { net: 0, label: '' };
+  const gross = (p['bonus' + info.q] > 0) ? p['bonus' + info.q] : p.bonusDefault;
+  const bonusY = info.prevY ? y-1 : y;
+  return { net: Math.round(gross * (1-p.bonusTax)), label: `⭐ Бонус ${info.label} ${bonusY}` };
+}
+
+/* ── ACTIVE DAYS ── */
+function getActiveDays() {
+  const s = new Set([5, 10, 20, 25]);
+  for (const ce of customExps) if (ce.day >= 1 && ce.day <= 31) s.add(ce.day);
+  return [...s].sort((a,b) => a-b);
+}
+function isCustomDay(d) { return ![5,10,20,25].includes(d); }
+
+/* ── COLUMN DATA ── */
+function getColData(y, m, day, p) {
+  const pm = prevMonth(y, m);
+  const childSUM = Math.round(p.childRub * p.rubToSum);
+  const rentSUM  = Math.round(p.rentUsd * p.usdToSum);
+  let ruIncome=0, uzIncome=0, bonusIncome=0, bonusLabel='';
+  let noteRu='', noteUz='';
+  let creditRub=0, veraRub=0, regularSum=0, childSum=0, rentSum=0;
+
+  if (day===5)  { ruIncome=ruRemainder(pm.y,pm.m,p); creditRub=p.credit; veraRub=p.vera; noteRu='Остаток за '+MONTHS_GEN[pm.m-1]; }
+  else if (day===10) {
+    uzIncome=uzRemainder(pm.y,pm.m,p); regularSum=p.regularExp; childSum=childSUM; rentSum=rentSUM;
+    noteUz='Остаток за '+MONTHS_GEN[pm.m-1]+' + кв.';
+    const b=getBonus(y,m,p); bonusIncome=b.net; bonusLabel=b.label;
+  }
+  else if (day===20) { ruIncome=ruAdvance(y,m,p); noteRu='Аванс за '+MONTHS_GEN[m-1]; }
+  else if (day===25) { uzIncome=uzAdvance(y,m,p); regularSum=p.regularExp; childSum=childSUM; noteUz='Аванс за '+MONTHS_GEN[m-1]; }
+
+  let ceSum=0, ceRub=0;
+  const ceForDay = customExps.filter(ce => Math.round(ce.day)===day && ce.amount>0);
+  for (const ce of ceForDay) {
+    if (ce.currency==='SUM') ceSum+=ce.amount;
+    else if (ce.currency==='RUB') ceRub+=ce.amount;
+    else if (ce.currency==='USD') ceSum+=Math.round(ce.amount*p.usdToSum);
+  }
+  const expSum=regularSum+childSum+rentSum+ceSum, expRub=creditRub+veraRub+ceRub;
+  return { y,m,day, ruIncome,uzIncome,bonusIncome,bonusLabel,noteRu,noteUz,
+    creditRub,veraRub,regularSum,childSum,rentSum,ceSum,ceRub,ceForDay,
+    expSum,expRub, netSum:uzIncome+bonusIncome-expSum, netRub:ruIncome-expRub };
+}
+
+/* ── MONTHLY STATS ── */
+function calcMonthlyStats(fromY, fromM, toY, toM) {
+  const p=getP(), days=getActiveDays();
+  const months=[];
+  let y=fromY, m=fromM;
+  while (y<toY||(y===toY&&m<=toM)) {
+    let uzInc=0,ruInc=0,expSum=0,expRub=0;
+    for (const day of days) { const c=getColData(y,m,day,p); uzInc+=c.uzIncome+c.bonusIncome; ruInc+=c.ruIncome; expSum+=c.expSum; expRub+=c.expRub; }
+    months.push({y,m,uzInc,ruInc,expSum,expRub,netSum:uzInc-expSum,netRub:ruInc-expRub});
+    m++; if(m>12){m=1;y++;}
+  }
+  return months;
+}
+
+/* ── STARTING BALANCE ── */
+function startingBalance(targetY, targetM) {
+  const p=getP(), days=getActiveDays();
+  let bSum=p.initBalSum, bRub=p.initBalRub;
+  const baseY=now.getFullYear(), baseM=1;
+  if (targetY<baseY||(targetY===baseY&&targetM<=baseM)) return {bSum,bRub};
+  let y=baseY, m=baseM;
+  while (y<targetY||(y===targetY&&m<targetM)) {
+    for (const day of days) { const c=getColData(y,m,day,p); bSum+=c.netSum; bRub+=c.netRub; }
+    m++; if(m>12){m=1;y++;}
+  }
+  return {bSum,bRub};
+}
+
+/* ── FORMAT ── */
+function fmtN(n) { return Math.round(Math.abs(n)).toLocaleString('ru-RU'); }
+function sign(n) { return n>=0 ? '+' : '−'; }
+
+/* ── TAB SWITCHING ── */
+function setTab(tab) {
+  mobTab = tab;
+  ['month','savings','settings'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('active', t===tab));
+  renderTab();
+  document.getElementById('mob-body').scrollTop = 0;
+}
+function renderTab() {
+  if (mobTab==='month')    renderMonth();
+  else if (mobTab==='savings')  renderSavings();
+  else if (mobTab==='settings') renderSettings();
+}
+
+/* ── MONTH TAB ── */
+function changeMonth(d) {
+  mobMonth+=d;
+  if(mobMonth>12){mobMonth=1;mobYear++;} if(mobMonth<1){mobMonth=12;mobYear--;}
+  renderMonth();
+  document.getElementById('mob-body').scrollTop=0;
+}
+
+function renderMonth() {
+  const p=getP(), days=getActiveDays();
+  const bal=startingBalance(mobYear,mobMonth);
+  let bSum=bal.bSum, bRub=bal.bRub;
+  const bCls=v=>v>=0?'pos':'neg';
+
+  let h=`
+  <div class="mob-month-nav">
+    <button class="mob-nav-btn" onclick="changeMonth(-1)">‹</button>
+    <span class="mob-month-lbl">${MONTHS_RU[mobMonth-1]} ${mobYear}</span>
+    <button class="mob-nav-btn" onclick="changeMonth(1)">›</button>
+  </div>
+  <div class="mob-bal-bar">
+    <div class="mob-bal-card">
+      <div class="mob-bal-label">Баланс SUM</div>
+      <div class="mob-bal-val ${bCls(bSum)}">${fmtN(bSum)}</div>
+      <div class="mob-bal-sub">На начало месяца</div>
+    </div>
+    <div class="mob-bal-card">
+      <div class="mob-bal-label">Баланс RUB</div>
+      <div class="mob-bal-val ${bCls(bRub)}">${fmtN(bRub)}</div>
+      <div class="mob-bal-sub">На начало месяца</div>
+    </div>
+  </div>
+  <div class="mob-cards">`;
+
+  const incRow=(amt,cur,lbl,cls='inc')=>`
+    <div class="mob-row">
+      <span class="mob-row-lbl">${lbl}</span>
+      <span class="mob-row-amt ${cls}">+ ${fmtN(amt)} ${cur}</span>
+    </div>`;
+  const expRow=(amt,cur,lbl)=>`
+    <div class="mob-row">
+      <span class="mob-row-lbl">${lbl}</span>
+      <span class="mob-row-amt exp">− ${fmtN(amt)} ${cur}</span>
+    </div>`;
+
+  for (const day of days) {
+    const c=getColData(mobYear,mobMonth,day,p);
+    const hasAct=c.ruIncome||c.uzIncome||c.bonusIncome||c.expSum||c.expRub;
+    if (!hasAct) continue;
+
+    bSum+=c.netSum; bRub+=c.netRub;
+
+    const isRu=[5,20].includes(day)&&!isCustomDay(day);
+    const isUz=[10,25].includes(day)&&!isCustomDay(day);
+    const hdCls=isRu?'ru':isUz?'uz':'cu';
+    const typeLabel=isRu?'Россия':isUz?'Узбекистан':'Расход';
+
+    h+=`<div class="mob-card">
+      <div class="mob-card-hd ${hdCls}">
+        <span class="mob-card-day">${day}</span>
+        <span>${MONTHS_SHORT[mobMonth-1]}.</span>
+        <span class="mob-card-type">${typeLabel}</span>
+      </div>
+      <div class="mob-card-rows">`;
+
+    if (c.ruIncome)     h+=incRow(c.ruIncome,    'RUB', c.noteRu||'Доход');
+    if (c.uzIncome)     h+=incRow(c.uzIncome,    'SUM', c.noteUz||'Доход');
+    if (c.bonusIncome)  h+=incRow(c.bonusIncome, 'SUM', c.bonusLabel, 'bonus');
+    if (c.regularSum)   h+=expRow(c.regularSum,  'SUM', 'Постоянные расходы');
+    if (c.childSum)     h+=expRow(c.childSum,    'SUM', 'Дети');
+    if (c.rentSum)      h+=expRow(c.rentSum,     'SUM', 'Квартира Ташкент');
+    if (c.creditRub)    h+=expRow(c.creditRub,   'RUB', 'Кредит');
+    if (c.veraRub)      h+=expRow(c.veraRub,     'RUB', 'Вера');
+    for (const ce of c.ceForDay) {
+      const amt=ce.currency==='USD'?Math.round(ce.amount*p.usdToSum):ce.amount;
+      h+=expRow(amt, ce.currency==='USD'?'SUM':ce.currency, ce.name);
+    }
+    h+='</div>';
+
+    if (c.uzIncome||c.bonusIncome||c.expSum) {
+      const nv=c.netSum;
+      h+=`<div class="mob-card-net"><span class="mob-card-net-lbl">Δ SUM</span><span class="mob-card-net-val ${nv>=0?'pos':'neg'}">${sign(nv)} ${fmtN(nv)}</span></div>`;
+    }
+    if (c.ruIncome||c.expRub) {
+      const nv=c.netRub;
+      h+=`<div class="mob-card-net"><span class="mob-card-net-lbl">Δ RUB</span><span class="mob-card-net-val ${nv>=0?'pos':'neg'}">${sign(nv)} ${fmtN(nv)}</span></div>`;
+    }
+    h+='</div>';
+  }
+  h+='</div>';
+
+  // Month summary
+  const mCols=days.map(d=>getColData(mobYear,mobMonth,d,getP()));
+  const totUzI=mCols.reduce((s,c)=>s+c.uzIncome+c.bonusIncome,0);
+  const totRuI=mCols.reduce((s,c)=>s+c.ruIncome,0);
+  const totES =mCols.reduce((s,c)=>s+c.expSum,0);
+  const totER =mCols.reduce((s,c)=>s+c.expRub,0);
+  const dS=totUzI-totES, dR=totRuI-totER;
+  const sv=n=>`<div class="mob-sum-val ${n>=0?'pos':'neg'}">${sign(n)} ${fmtN(n)}</div>`;
+  const itRub=Math.round(dS/p.rubToSum+dR);
+
+  h+=`<div class="mob-month-sum">
+    <div class="mob-sum-title">Итого за ${MONTHS_GEN[mobMonth-1]}</div>
+    <div class="mob-sum-grid">
+      <div><div class="mob-sum-lbl">Доход SUM</div><div class="mob-sum-val">${fmtN(totUzI)}</div></div>
+      <div><div class="mob-sum-lbl">Расход SUM</div><div class="mob-sum-val">${fmtN(totES)}</div></div>
+      <div><div class="mob-sum-lbl">Доход RUB</div><div class="mob-sum-val">${fmtN(totRuI)}</div></div>
+      <div><div class="mob-sum-lbl">Расход RUB</div><div class="mob-sum-val">${fmtN(totER)}</div></div>
+      <div class="mob-sum-div"></div>
+      <div><div class="mob-sum-lbl">Δ SUM</div>${sv(dS)}</div>
+      <div><div class="mob-sum-lbl">Δ RUB</div>${sv(dR)}</div>
+    </div>
+    <div class="mob-sum-total-rub ${itRub>=0?'pos':'neg'}">
+      <div class="mob-sum-total-lbl">Итого за месяц в RUB</div>
+      <div class="mob-sum-total-val">${sign(itRub)} ${fmtN(itRub)}</div>
+    </div>
+  </div>`;
+
+  document.getElementById('mob-body').innerHTML=h;
+}
+
+/* ── SAVINGS TAB ── */
+function renderSavings() {
+  const yr=now.getFullYear();
+  const mOpts=MONTHS_RU.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');
+  const yOpts=[yr-1,yr,yr+1,yr+2].map(y=>`<option value="${y}">${y}</option>`).join('');
+
+  document.getElementById('mob-body').innerHTML=`
+  <div class="mob-savings">
+    <div class="mob-sc-section">
+      <div class="mob-sc-title">Период</div>
+      <div class="mob-sc-body">
+        <div class="mob-period-row"><label>С</label>
+          <select id="ms-fromM">${mOpts}</select>
+          <select id="ms-fromY">${yOpts}</select>
+        </div>
+        <div class="mob-period-row"><label>По</label>
+          <select id="ms-toM">${mOpts}</select>
+          <select id="ms-toY">${yOpts}</select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="mob-sav-results" style="padding-top:8px"></div>`;
+
+  document.getElementById('ms-fromM').value=1;
+  document.getElementById('ms-fromY').value=yr;
+  document.getElementById('ms-toM').value=12;
+  document.getElementById('ms-toY').value=yr;
+  ['ms-fromM','ms-fromY','ms-toM','ms-toY'].forEach(id => document.getElementById(id).onchange=calcSavings);
+  calcSavings();
+}
+function calcSavings() {
+  const fromM=+document.getElementById('ms-fromM')?.value, fromY=+document.getElementById('ms-fromY')?.value;
+  const toM=+document.getElementById('ms-toM')?.value, toY=+document.getElementById('ms-toY')?.value;
+  const el=document.getElementById('mob-sav-results'); if(!el) return;
+  if (!fromM||!fromY||!toM||!toY||fromY>toY||(fromY===toY&&fromM>toM)) return;
+
+  const p2=getP();
+  const months=calcMonthlyStats(fromY,fromM,toY,toM);
+  const totUzI=months.reduce((s,m)=>s+m.uzInc,0);
+  const totRuI=months.reduce((s,m)=>s+m.ruInc,0);
+  const totES =months.reduce((s,m)=>s+m.expSum,0);
+  const totER =months.reduce((s,m)=>s+m.expRub,0);
+  const dS=totUzI-totES, dR=totRuI-totER;
+
+  let h='';
+  for (const mo of months) {
+    const ir=Math.round(mo.netSum/p2.rubToSum+mo.netRub);
+    h+=`<div class="mob-month-stat">
+      <div class="mob-ms-title">${MONTHS_RU[mo.m-1]} ${mo.y}</div>
+      <div class="mob-ms-grid">
+        <div class="mob-ms-cell"><div class="mob-ms-label">Доход SUM</div><div class="mob-ms-val">${fmtN(mo.uzInc)}</div></div>
+        <div class="mob-ms-cell"><div class="mob-ms-label">Расход SUM</div><div class="mob-ms-val">${fmtN(mo.expSum)}</div></div>
+        <div class="mob-ms-cell"><div class="mob-ms-label">Доход RUB</div><div class="mob-ms-val">${fmtN(mo.ruInc)}</div></div>
+        <div class="mob-ms-cell"><div class="mob-ms-label">Расход RUB</div><div class="mob-ms-val">${fmtN(mo.expRub)}</div></div>
+        <div class="mob-ms-net">
+          <div class="mob-ms-net-row">
+            <span class="mob-ms-net-lbl">Δ SUM</span>
+            <span class="mob-ms-net-val ${mo.netSum>=0?'pos':'neg'}">${sign(mo.netSum)} ${fmtN(mo.netSum)}</span>
+          </div>
+          <div class="mob-ms-net-row">
+            <span class="mob-ms-net-lbl">Δ RUB</span>
+            <span class="mob-ms-net-val ${mo.netRub>=0?'pos':'neg'}">${sign(mo.netRub)} ${fmtN(mo.netRub)}</span>
+          </div>
+          <div class="mob-ms-net-row" style="margin-top:6px;padding-top:6px;border-top:1px solid #eee">
+            <span class="mob-ms-net-lbl" style="font-weight:700">Итого в RUB</span>
+            <span class="mob-ms-net-val ${ir>=0?'pos':'neg'}" style="font-size:18px">${sign(ir)} ${fmtN(ir)}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  const irTot=Math.round(dS/p2.rubToSum+dR);
+  h+=`<div class="mob-sav-total">
+    <div class="mob-sav-total-title">Итого за период (${months.length} мес.)</div>
+    <div class="mob-sav-total-grid">
+      <div><div class="mob-sav-tlbl">Доход SUM</div><div class="mob-sav-tval">${fmtN(totUzI)}</div></div>
+      <div><div class="mob-sav-tlbl">Расход SUM</div><div class="mob-sav-tval">${fmtN(totES)}</div></div>
+      <div><div class="mob-sav-tlbl">Δ SUM</div><div class="mob-sav-tval ${dS>=0?'pos':'neg'}">${sign(dS)} ${fmtN(dS)}</div></div>
+      <div><div class="mob-sav-tlbl">Δ RUB</div><div class="mob-sav-tval ${dR>=0?'pos':'neg'}">${sign(dR)} ${fmtN(dR)}</div></div>
+    </div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.25);display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:11px;opacity:0.75">Итого за период в RUB</span>
+      <span style="font-size:22px;font-weight:800;color:${irTot>=0?'#7fff9a':'#ff9a9a'}">${sign(irTot)} ${fmtN(irTot)}</span>
+    </div>
+  </div>`;
+  el.innerHTML=h;
+}
+
+/* ── SETTINGS TAB ── */
+function mobF(label, id, type='number', step='1', placeholder='') {
+  const val=document.getElementById(id)?.value||'';
+  const ph=placeholder?`placeholder="${placeholder}"`:'';
+  return `<div class="mob-field"><label>${label}</label>
+    <input type="${type}" value="${val}" step="${step}" ${ph}
+      onchange="setV('${id}',this.value);renderTab()">
+  </div>`;
+}
+function addCE() { ceCounter++; customExps.push({id:ceCounter,name:'Новый расход',amount:0,currency:'SUM',day:5}); renderSettings(); }
+function removeCE(id) { customExps=customExps.filter(e=>e.id!==id); renderSettings(); renderMonth(); }
+function updateCE(id,field,value) { const e=customExps.find(x=>x.id===id); if(!e) return; e[field]=(field==='amount'||field==='day')?(parseFloat(value)||0):value; }
+
+function renderSettings() {
+  const ceHtml = customExps.map(e=>`
+    <div class="mob-ce-item">
+      <div class="mob-ce-name-row">
+        <input type="text" value="${e.name}" placeholder="Название" onchange="updateCE(${e.id},'name',this.value)">
+        <button class="mob-ce-del" onclick="removeCE(${e.id})">✕ Удалить</button>
+      </div>
+      <div class="mob-ce-row2">
+        <input type="number" value="${e.amount||''}" placeholder="Сумма" onchange="updateCE(${e.id},'amount',this.value)">
+        <select onchange="updateCE(${e.id},'currency',this.value)">
+          <option value="SUM" ${e.currency==='SUM'?'selected':''}>SUM</option>
+          <option value="RUB" ${e.currency==='RUB'?'selected':''}>RUB</option>
+          <option value="USD" ${e.currency==='USD'?'selected':''}>USD</option>
+        </select>
+        <input class="mob-ce-row2" type="number" min="1" max="31" value="${e.day}" placeholder="Число" onchange="updateCE(${e.id},'day',this.value)" style="width:65px">
+      </div>
+    </div>`).join('');
+
+  const sc=(title,body,bonus=false)=>`
+    <div class="mob-set-card${bonus?' bonus-card':''}">
+      <div class="mob-set-title">${title}</div>
+      <div class="mob-set-body">${body}</div>
+    </div>`;
+
+  document.getElementById('mob-body').innerHTML=`<div class="mob-settings">
+    ${sc('Курсы валют',`<div class="mob-2col">
+      ${mobF('RUB → SUM','rubToSum','number','1')}
+      ${mobF('USD → SUM','usdToSum','number','100')}
+    </div>`)}
+    ${sc('Зарплата — Россия',`
+      ${mobF('Брутто (RUB/мес)','ruSalary','number','1000')}
+      <div class="mob-2col">${mobF('Налог (%)','ruTax','number','0.5')}</div>
+    `)}
+    ${sc('Зарплата — Узбекистан',`
+      ${mobF('Брутто (SUM/мес)','uzSalary','number','100000')}
+      ${mobF('Компенсация квартиры (SUM, 10-е)','apartComp','number','50000')}
+      <div class="mob-2col">${mobF('Налог (%)','uzTax','number','0.5')}</div>
+    `)}
+    ${sc('⭐ Квартальный бонус',`
+      <div class="mob-hint">Выплачивается 10-го числа месяца, следующего за кварталом. Переопределите отдельные кварталы ниже.</div>
+      ${mobF('По умолчанию (брутто, SUM)','bonusDefault','number','100000')}
+      <div class="mob-2col">${mobF('Налог на бонус (%)','bonusTax','number','0.5')}</div>
+      <div class="mob-2col">
+        ${mobF('Q1 → 10 апреля','bonusQ1','number','100000','= по умолч.')}
+        ${mobF('Q2 → 10 июля','bonusQ2','number','100000','= по умолч.')}
+      </div>
+      <div class="mob-2col">
+        ${mobF('Q3 → 10 октября','bonusQ3','number','100000','= по умолч.')}
+        ${mobF('Q4 → 10 января','bonusQ4','number','100000','= по умолч.')}
+      </div>
+    `, true)}
+    ${sc('Расходы',`
+      ${mobF('Постоянные расходы (SUM/тр., 10+25)','regularExp','number','500000')}
+      ${mobF('Дети (RUB/тр., 10+25)','childrenRub','number','5000')}
+      ${mobF('Аренда (USD/мес, 10-е)','rentUsd','number','50')}
+      ${mobF('Вера (RUB/мес, 5-е)','vera','number','5000')}
+      ${mobF('Кредит (RUB/мес, 5-е)','credit','number','1000')}
+    `)}
+    ${sc('Дополнительные расходы',`
+      ${ceHtml||'<div style="font-size:12px;color:#aaa;padding:2px 0">Нет дополнительных расходов.</div>'}
+      <button class="mob-add-ce" onclick="addCE()">+ Добавить расход</button>
+    `)}
+    ${sc('Начальный баланс (1 янв. тек. года)',`<div class="mob-2col">
+      ${mobF('SUM','initBalSum','number','1000000')}
+      ${mobF('RUB','initBalRub','number','10000')}
+    </div>`)}
+  </div>`;
+}
+
+/* ── INIT ── */
+renderMonth();
+</script>
+</body>
+</html>
